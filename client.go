@@ -834,6 +834,15 @@ func (c *Client) UploadFile(message *Message) error {
 		"caption": {message.Text},
 	}
 
+	if message.ReplyMsgID != "" {
+		params.Set("replyMsgId", message.ReplyMsgID)
+	}
+
+	if message.ForwardMsgID != "" {
+		params.Set("forwardMsgId", message.ForwardMsgID)
+		params.Set("forwardChatId", message.ForwardChatID)
+	}
+
 	if message.InlineKeyboard != nil {
 		data, err := json.Marshal(message.InlineKeyboard.GetKeyboard())
 		if err != nil {
@@ -841,6 +850,10 @@ func (c *Client) UploadFile(message *Message) error {
 		}
 
 		params.Set("inlineKeyboardMarkup", string(data))
+	}
+
+	if message.ParseMode != "" {
+		params.Set("parseMode", string(message.ParseMode))
 	}
 
 	response, err := c.Do("/messages/sendFile", params, message.File)
